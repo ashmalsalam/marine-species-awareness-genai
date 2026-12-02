@@ -1,0 +1,62 @@
+The gilt-head bream is a silver fish with a golden band between its eyes and is common in the Mediterranean.
+Gilt-head bream is widely farmed in coastal aquaculture, which can take pressure off wild stocks when it is managed well.
+Red sea bream has a reddish-pink body and is a popular food fish in many coastal regions, especially in East Asia.
+European sea bass is a silvery predatory fish that lives in coastal waters, estuaries and lagoons.
+Sea bass stocks have faced strong fishing pressure, so catch limits and minimum landing sizes matter for their recovery.
+The red mullet uses two sensitive barbels under its chin to search for food on sandy and muddy seabeds.
+The striped red mullet is recognised by the dark stripes on its body and fins.
+Red mullet are often caught with bottom trawls, which can also disturb the seabed where they feed.
+Horse mackerel is a fast-swimming schooling fish that travels in open water and feeds on small fish and plankton.
+Horse mackerel is recognised by the row of bony scutes along its lateral line.
+The Black Sea sprat is a small schooling fish that is an important food source for larger fish and marine mammals.
+Small schooling fish such as sprat are a key link in the marine food web because they carry energy from plankton to predators.
+Sprat and herring fisheries are usually managed with seasonal limits to protect spawning fish.
+Some trout populations migrate to the sea and return to rivers to spawn.
+Trout need cold, clean and well-oxygenated water, so warming rivers and pollution put them at risk.
+Shrimp are small crustaceans that live in oceans and estuaries and are fished in many parts of the world.
+Shrimp trawling can catch many non-target animals, which is why bycatch reduction devices are important.
+Turtle excluder devices let sea turtles escape from shrimp trawl nets.
+Overfishing happens when fish are caught faster than their populations can replace them.
+An overfished stock is one whose population has fallen to a level that is too low to be healthy.
+Fishing at sustainable levels allows fish populations to keep reproducing year after year.
+Stock assessments use catch records and survey data to estimate how many fish remain in the sea.
+Minimum landing sizes protect young fish so that they can spawn at least once before being caught.
+Closed seasons give fish time to breed without being disturbed by fishing boats.
+Quotas set a limit on how much of a species can be caught in a year.
+Illegal, unreported and unregulated fishing weakens science-based management of fish stocks.
+Bycatch is the accidental capture of animals that fishers did not intend to catch.
+Dolphins, sea turtles and seabirds can become entangled in fishing nets and lines.
+More selective fishing gear lets young and non-target animals escape unharmed.
+Fishing nets with larger mesh sizes let small juvenile fish swim out of the net.
+Discarded and lost fishing gear, known as ghost gear, keeps trapping marine animals for years.
+Bottom trawling can damage seabed habitats where many fish species feed and shelter.
+Seagrass meadows provide nursery areas where young fish hide from predators.
+Coastal wetlands and estuaries act as nurseries for many commercially important fish and shrimp.
+Coral reefs and rocky reefs shelter fish and give them places to feed and spawn.
+Spawning grounds are special places where adult fish gather to release eggs and sperm.
+Fish larvae drift with currents, so they depend on clean and connected coastal waters.
+Pollution from farms and cities can add nutrients that reduce oxygen in coastal waters.
+Plastic waste in the ocean breaks into tiny pieces that fish can swallow.
+Oil and chemical spills can harm fish eggs and larvae in surface waters.
+Rising sea temperatures are pushing some fish species towards cooler water.
+Ocean warming can change when fish spawn and where their young survive.
+Ocean acidification makes it harder for shellfish and some plankton to build their shells.
+Marine protected areas can let fish grow larger and produce more young that spread to nearby waters.
+Aquaculture produces fish in farms, but poor siting and waste can harm nearby ecosystems.
+Responsibly managed fish farms can reduce pressure on wild fish populations.
+Fish farms depend on feed, so the source of that feed also affects ocean health.
+Eco-labels and traceability help buyers choose seafood from well-managed fisheries.
+Choosing a variety of local, in-season seafood can reduce pressure on a few popular species.
+Awareness campaigns help coastal communities understand why healthy fish stocks matter for their livelihoods.
+The local knowledge of fishers is a valuable source of information for marine conservation.
+Citizen scientists can help by reporting unusual fish sightings or stranded marine animals.
+Recreational anglers can help fish survive by using proper hooks and releasing undersized fish carefully.
+Healthy fish populations support food security, jobs and cultural traditions in coastal regions.
+Many fish species migrate long distances, so protecting them needs cooperation between countries.
+Fisheries scientists tag fish and track their movements to learn where they spawn and feed.
+Species such as sea bass and gilt-head bream are caught by both commercial boats and recreational anglers.
+Fish identification matters because similar-looking species can have very different conservation status.
+Computer vision models can help identify fish species from photographs, but they need varied and accurate training images.
+Synthetic fish images created by AI should always be labelled so that people do not mistake them for real specimens.
+Awareness content about marine species should use accurate facts and clear, simple language.
+Protecting the ocean starts with understanding the animals that live in it and the pressures they face.
