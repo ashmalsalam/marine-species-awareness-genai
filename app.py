@@ -1,476 +1,65 @@
-
-import os
-import streamlit as st
-import pandas as pd
-
-# --------------------------------------------------
-# CONFIGURATION
-# --------------------------------------------------
-
-st.set_page_config(
-    page_title="Marine Species Awareness Assistant",
-    page_icon="🌊",
-    layout="wide"
-)
-
-PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
-
-MODEL_DIR = os.getenv(
-    "MARINE_MODEL_DIR",
-    "/content/drive/MyDrive/ese_genai"
-)
-
-GPT2_MODEL_DIR = os.getenv(
-    "GPT2_MODEL_DIR",
-    os.path.join(MODEL_DIR, "gpt2_marine")
-)
-
-# --------------------------------------------------
-# MODEL LOADING
-# --------------------------------------------------
-
-@st.cache_resource(show_spinner="Loading GPT-2 model...")
-def load_gpt2(path):
-    from src.text_generation.gpt2_generator import MarineGPT2Generator
-    return MarineGPT2Generator(path)
-
-
-@st.cache_resource(show_spinner="Loading BERT model...")
-def load_bert():
-    from src.semantic_analysis.bert_analyzer import MarineSemanticAnalyzer
-    return MarineSemanticAnalyzer()
-
-
-@st.cache_resource(show_spinner="Loading image generation models...")
-def load_image_generator(path):
-    from src.image_generation.image_generator import MarineImageGenerator
-    return MarineImageGenerator(base_path=path)
-
-
-@st.cache_resource
-def load_diffusion_gallery():
-    from src.image_generation.diffusion_gallery import DiffusionGallery
-    return DiffusionGallery()
-
-
-@st.cache_resource
-def load_evaluation():
-    from evaluation.model_evaluation import MarineModelEvaluation
-    return MarineModelEvaluation()
-
-
-# --------------------------------------------------
-# HEADER
-# --------------------------------------------------
-
-st.title("🌊 Marine Species Awareness Content Assistant")
-
-st.markdown("""
-Explore marine conservation using Generative AI and NLP.
-
-This application combines text generation, semantic analysis,
-experimental image generation and saved diffusion results.
-""")
-
-st.divider()
-
-# --------------------------------------------------
-# NAVIGATION
-# --------------------------------------------------
-
-section = st.sidebar.selectbox(
-    "Choose a feature",
-    [
-        "Home",
-        "Marine Content Generation",
-        "Semantic Analysis",
-        "cGAN Image Generation",
-        "VAE Image Generation",
-        "Diffusion Gallery",
-        "Model Evaluation"
-    ]
-)
-
-st.sidebar.markdown("---")
-st.sidebar.caption("Applied Generative AI Project")
-st.sidebar.caption("Marine Species Awareness")
-
-
-# --------------------------------------------------
-# HOME
-# --------------------------------------------------
-
-if section == "Home":
-
-    st.subheader("Project Overview")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.metric("Fish Species", "9")
-
-    with col2:
-        st.metric("Image Resolution", "64 × 64")
-
-    with col3:
-        st.metric("Diffusion Samples", "20")
-
-    st.markdown("### Available Features")
-
-    st.markdown("""
-    - **Marine Content Generation:** Generate educational marine
-      conservation content using fine-tuned GPT-2.
-    - **Semantic Analysis:** Identify the most relevant marine
-      conservation topic using BERT embeddings.
-    - **cGAN:** Generate fish images conditioned on species labels.
-    - **VAE:** Generate images from sampled latent vectors.
-    - **Diffusion Gallery:** Explore previously generated diffusion
-      samples using different experiment settings.
-    - **Model Evaluation:** Review the recorded experimental scores.
-    """)
-
-    st.info(
-        "Generated images and text are experimental outputs. "
-        "They should not be treated as verified scientific information."
-    )
-
-
-# --------------------------------------------------
-# GPT-2 TEXT GENERATION
-# --------------------------------------------------
-
-elif section == "Marine Content Generation":
-
-    st.header("📝 Marine Conservation Content Generation")
-
-    prompt = st.text_area(
-        "Enter a marine conservation topic or starting sentence:",
-        placeholder="Explain the effects of plastic pollution on marine life..."
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        max_tokens = st.slider(
-            "Maximum new tokens", 30, 200, 120
-        )
-
-    with col2:
-        temperature = st.slider(
-            "Temperature", 0.1, 1.5, 0.8, 0.1
-        )
-
-    top_k = st.number_input(
-        "Top-K",
-        min_value=1,
-        max_value=100,
-        value=40
-    )
-
-    if st.button("Generate Content", type="primary"):
-
-        if not prompt.strip():
-            st.warning("Please enter a prompt.")
-        elif not os.path.isdir(GPT2_MODEL_DIR):
-            st.error(
-                f"GPT-2 model directory not found: {GPT2_MODEL_DIR}"
-            )
-        else:
-            try:
-                generator = load_gpt2(GPT2_MODEL_DIR)
-
-                with st.spinner("Generating marine content..."):
-                    result = generator.generate(
-                        prompt,
-                        max_new_tokens=max_tokens,
-                        temperature=temperature,
-                        top_k=int(top_k)
-                    )
-
-                st.success("Content generated!")
-                st.markdown("### Generated Content")
-                st.write(result)
-
-            except Exception as e:
-                st.error(f"Generation failed: {e}")
-
-
-# --------------------------------------------------
-# BERT SEMANTIC ANALYSIS
-# --------------------------------------------------
-
-elif section == "Semantic Analysis":
-
-    st.header("🔎 Marine Conservation Semantic Analysis")
-
-    user_text = st.text_area(
-        "Enter text to analyze:",
-        placeholder="Coral reefs are being damaged due to increasing ocean temperatures..."
-    )
-
-    if st.button("Analyze Text", type="primary"):
-
-        if not user_text.strip():
-            st.warning("Please enter some text.")
-        else:
-            try:
-                analyzer = load_bert()
-
-                with st.spinner("Analyzing text using BERT..."):
-                    result = analyzer.analyze(user_text)
-
-                st.success("Analysis completed!")
-
-                st.subheader("Predicted Topic")
-
-                st.markdown(
-                    f"### {result['predicted_topic']}"
-                )
-
-                st.metric(
-                    "Similarity Score",
-                    result["similarity_score"]
-                )
-
-                st.subheader("Topic Similarity Scores")
-
-                scores_df = pd.DataFrame(
-                    list(result["all_scores"].items()),
-                    columns=["Topic", "Similarity"]
-                ).sort_values(
-                    "Similarity",
-                    ascending=False
-                )
-
-                st.bar_chart(
-                    scores_df.set_index("Topic")
-                )
-
-                st.caption(
-                    "Scores represent embedding similarity, "
-                    "not calibrated classification probabilities."
-                )
-
-            except Exception as e:
-                st.error(f"Analysis failed: {e}")
-
-
-# --------------------------------------------------
-# cGAN IMAGE GENERATION
-# --------------------------------------------------
-
-elif section == "cGAN Image Generation":
-
-    st.header("🐠 Conditional GAN Image Generation")
-
-    try:
-        generator = load_image_generator(MODEL_DIR)
-
-        species = st.selectbox(
-            "Choose fish species",
-            generator.classes
-        )
-
-        num_images = st.slider(
-            "Number of images",
-            min_value=1,
-            max_value=10,
-            value=4
-        )
-
-        seed = st.number_input(
-            "Random seed",
-            min_value=0,
-            value=8346
-        )
-
-        if st.button("Generate cGAN Images", type="primary"):
-
-            with st.spinner("Generating fish images..."):
-                images = generator.generate_cgan(
-                    species,
-                    num_images=num_images,
-                    seed=int(seed)
-                )
-
-            st.success(f"Generated {num_images} images.")
-
-            st.image(
-                images,
-                caption=[species] * num_images,
-                width=180
-            )
-
-    except Exception as e:
-        st.error(f"cGAN model loading failed: {e}")
-
-
-# --------------------------------------------------
-# VAE IMAGE GENERATION
-# --------------------------------------------------
-
-elif section == "VAE Image Generation":
-
-    st.header("🎨 Variational Autoencoder Image Generation")
-
-    try:
-        generator = load_image_generator(MODEL_DIR)
-
-        num_images = st.slider(
-            "Number of images",
-            min_value=1,
-            max_value=10,
-            value=4
-        )
-
-        seed = st.number_input(
-            "Random seed",
-            min_value=0,
-            value=8346
-        )
-
-        if st.button("Generate VAE Images", type="primary"):
-
-            with st.spinner("Generating images using VAE..."):
-                images = generator.generate_vae(
-                    num_images=num_images,
-                    seed=int(seed)
-                )
-
-            st.success(f"Generated {num_images} images.")
-
-            st.image(
-                images,
-                caption="VAE Generated Image",
-                width=180
-            )
-
-            st.caption(
-                "These images are generated from random latent vectors. "
-                "They are not conditioned on a particular fish species."
-            )
-
-    except Exception as e:
-        st.error(f"VAE model loading failed: {e}")
-
-
-# --------------------------------------------------
-# DIFFUSION GALLERY
-# --------------------------------------------------
-
-elif section == "Diffusion Gallery":
-
-    st.header("🌊 Stable Diffusion Results Gallery")
-
-    try:
-        gallery = load_diffusion_gallery()
-
-        summary = gallery.get_settings_summary()
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric("Total Samples", summary["total_samples"])
-        col2.metric("Guidance Scales", len(summary["guidance_scales"]))
-        col3.metric("Sampling Settings", len(summary["sampling_steps"]))
-
-        prompt_id = st.selectbox(
-            "Prompt identifier",
-            summary["prompt_ids"]
-        )
-
-        guidance = st.selectbox(
-            "Guidance scale",
-            summary["guidance_scales"]
-        )
-
-        steps = st.selectbox(
-            "Sampling steps",
-            summary["sampling_steps"]
-        )
-
-        samples = gallery.filter_samples(
-            prompt_id=prompt_id,
-            guidance_scale=guidance,
-            sampling_steps=steps
-        )
-
-        st.subheader("Matching Generated Images")
-
-        if samples:
-            columns = st.columns(min(4, len(samples)))
-
-            for i, sample in enumerate(samples):
-                with columns[i % len(columns)]:
-                    image = gallery.load_sample(sample["filename"])
-
-                    st.image(
-                        image,
-                        caption=sample["filename"],
-                        use_container_width=True
-                    )
-        else:
-            st.info("No matching images found.")
-
-        st.caption(
-            "This gallery displays saved experiment results. "
-            "It does not perform new diffusion generation."
-        )
-
-    except Exception as e:
-        st.error(f"Diffusion gallery failed: {e}")
-
-
-# --------------------------------------------------
-# MODEL EVALUATION
-# --------------------------------------------------
-
-elif section == "Model Evaluation":
-
-    st.header("📊 Model Evaluation")
-
-    try:
-        evaluator = load_evaluation()
-        results = evaluator.get_summary()
-
-        st.metric(
-            "Models Evaluated",
-            results["model_count"]
-        )
-
-        scores_df = pd.DataFrame(
-            list(results["scores"].items()),
-            columns=["Model", "Recorded Score"]
-        )
-
-        st.subheader("Recorded Experimental Scores")
-
-        st.bar_chart(
-            scores_df.set_index("Model")
-        )
-
-        st.dataframe(
-            scores_df,
-            use_container_width=True,
-            hide_index=True
-        )
-
-        st.caption(
-            "These are the recorded experimental values. "
-            "Their meaning and whether higher or lower is better "
-            "depend on the original evaluation metric."
-        )
-
-    except Exception as e:
-        st.error(f"Evaluation results could not be loaded: {e}")
-
-
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
-
-st.divider()
-
-st.caption(
-    "Marine Species Awareness Content Assistant | "
-    "Applied Generative AI Project | 2026"
-)
+"""Marine Species Awareness Assistant (integration app).
+prompt -> fine-tuned GPT-2 refines it -> Stable Diffusion draws it -> CNN predicts the species
+-> BERT similarity between the user prompt and the refined prompt.
+Weights are read from Google Drive. No tokens are stored in this file."""
+import os, re, json
+import numpy as np
+import tensorflow as tf
+for g in tf.config.list_physical_devices('GPU'):
+    tf.config.experimental.set_memory_growth(g, True)      # TF and PyTorch share the GPU
+import torch, gradio as gr
+from PIL import Image
+from transformers import GPT2LMHeadModel, GPT2TokenizerFast, AutoTokenizer, AutoModel
+from diffusers import StableDiffusionPipeline
+
+SEED, TOPK, RES = 8346, 40, 64                              # personal parameters (Reg. No. 2548346)
+BASE = os.environ.get('MARINE_MODEL_DIR', '/content/drive/MyDrive/ese_genai')
+DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+CLASSES = json.load(open(f'{BASE}/classes.json'))
+
+tok = GPT2TokenizerFast.from_pretrained(f'{BASE}/gpt2_marine')
+gpt2 = GPT2LMHeadModel.from_pretrained(f'{BASE}/gpt2_marine').to(DEVICE).eval()
+btok = AutoTokenizer.from_pretrained('bert-base-uncased')
+bert = AutoModel.from_pretrained('bert-base-uncased').to(DEVICE).eval()
+cnn = tf.keras.models.load_model(f'{BASE}/cnn.keras', compile=False)
+sd = StableDiffusionPipeline.from_pretrained('stable-diffusion-v1-5/stable-diffusion-v1-5', torch_dtype=torch.float16).to(DEVICE)
+sd.set_progress_bar_config(disable=True)
+
+@torch.no_grad()
+def refine(prompt, max_new=40, temperature=0.8):
+    """My own temperature + top-k sampler over GPT-2 logits (same as the notebook)."""
+    g = torch.Generator(device=DEVICE).manual_seed(SEED)
+    ids = tok(prompt, return_tensors='pt').input_ids.to(DEVICE)
+    for _ in range(max_new):
+        logits = gpt2(ids).logits[0, -1] / temperature
+        logits = logits.masked_fill(logits < torch.topk(logits, TOPK).values[-1], float('-inf'))
+        ids = torch.cat([ids, torch.multinomial(torch.softmax(logits, -1), 1, generator=g).view(1, 1)], 1)
+    text = tok.decode(ids[0], skip_special_tokens=True)
+    return ' '.join(re.split(r'(?<=[.!?])\s+', text)[:2])       # keep the first two sentences
+
+@torch.no_grad()
+def embed(sents):
+    b = btok(sents, padding=True, truncation=True, max_length=128, return_tensors='pt').to(DEVICE)
+    h = bert(**b).last_hidden_state; m = b['attention_mask'].unsqueeze(-1).float()
+    e = ((h * m).sum(1) / m.sum(1)).cpu().numpy()                  # attention-mask mean pooling
+    return e / np.linalg.norm(e, axis=1, keepdims=True)
+
+def run(user_prompt, guidance=7.5, steps=25):
+    refined = refine(user_prompt)
+    img = sd(refined[:300], guidance_scale=float(guidance), num_inference_steps=int(steps),
+             generator=torch.Generator(DEVICE).manual_seed(SEED)).images[0]
+    x = np.asarray(img.convert('RGB').resize((RES, RES), Image.LANCZOS), dtype='float32')[None] / 127.5 - 1
+    p = tf.nn.softmax(cnn.predict(x, verbose=0)).numpy()[0]
+    e = embed([user_prompt, refined])
+    return img, refined, {c: float(v) for c, v in zip(CLASSES, p)}, round(float(e[0] @ e[1]), 3)
+
+demo = gr.Interface(
+    fn=run, api_name='predict', title='Marine Species Awareness Assistant',
+    description='Synthetic images for education only. They are not real specimens or evidence.',
+    inputs=[gr.Textbox(label='Your prompt', value='A detailed studio photograph of a European sea bass, side view, plain background'),
+            gr.Slider(1, 12, 7.5, label='Guidance scale'), gr.Slider(10, 50, 25, step=5, label='Steps')],
+    outputs=[gr.Image(label='Stable Diffusion image'), gr.Textbox(label='Prompt refined by GPT-2'),
+             gr.Label(num_top_classes=3, label='CNN predicted species'), gr.Number(label='BERT similarity (prompt vs refined)')])
+
+if __name__ == '__main__':
+    demo.launch(share=True)

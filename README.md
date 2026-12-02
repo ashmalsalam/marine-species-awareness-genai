@@ -1,36 +1,35 @@
 # Marine Species Awareness Content Assistant
 
-An Applied Generative AI project focused on creating educational marine
-species awareness content using language models, semantic analysis,
-and generative image models.
+ESE Assessment A, MDS510A-5 Applied Generative AI. Ashmal Abdussalam P T, Reg. No. 2548346.
 
-## Objectives
-- Generate educational marine conservation content.
-- Explore fine-tuned GPT-2 for marine-related text generation.
-- Analyze text using semantic NLP techniques and BERT.
-- Experiment with generative image models for marine imagery.
-- Evaluate outputs and document model limitations.
+A prompt is refined by a fine-tuned GPT-2, drawn by Stable Diffusion, and the app then shows a from-scratch CNN's predicted species and the BERT similarity between the user prompt and the refined prompt.
 
-## Models and Techniques
-- GPT-2: Marine awareness text generation.
-- BERT: Semantic analysis.
-- Conditional GAN: Conditional image generation.
-- VAE: Image representation and generation.
-- Diffusion: Image generation experiments.
-- CNN: Image classification experiment.
+## Personal parameters
+| Seed | Top-k | Fine-tune lr | Resolution | GAN latent | VAE beta | Diffusion T / schedule | N images | Twist |
+|---|---|---|---|---|---|---|---|---|
+| 8346 | 40 | 1e-5 | 64x64 | 100 | 0.5 | 500 / cosine | 1000 | Conditional GAN |
 
-## Repository Structure
-See the src directory for project modules.
+## Contents
+- `ESE_Applied_GenAI_Marine.ipynb`: the full notebook (Part 1 text, Part 2 images). Runs top to bottom on a fresh Colab T4.
+- `app.py`, `requirements.txt`: Gradio integration app.
+- `src/`, `evaluation/`, `docs/`, `assets/`: helper modules, saved evaluation results, diffusion samples, notes.
+- `data/`: `my_sentences.txt` (62 sentences I wrote, kept separate), `train.txt`, `val.txt`, `test.txt`.
+- `MODEL_CARD.md`, `AI_USE.md`, `docs/responsible_ai.md`.
 
-## Model Artifacts
-Datasets, trained models, checkpoints, and large experiment outputs
-are stored separately from this Git repository.
+## Run it
+1. Open the notebook in Colab (GPU), add `KAGGLE_USERNAME` and `KAGGLE_KEY` in Colab Secrets, and put `my_sentences.txt` in `MyDrive/ese_genai/`.
+2. Run all cells. Weights are saved to `MyDrive/ese_genai/`.
+3. To launch the app: mount Drive, `pip install -r requirements.txt`, then `python app.py` and open the printed `gradio.live` link.
 
-## Responsible AI
-Generated content can contain inaccuracies. Review it before using it
-for educational or scientific purposes. Experimental models do not replace
-authoritative marine science sources.
+No tokens are stored in this repository. Tokens live in Colab Secrets.
 
-## Status
-Research, experiments, evaluation, and application integration are in
-development.
+## Key results
+| Measure | Result |
+|---|---|
+| GPT-2 validation perplexity | 73.23 to 27.53 |
+| On-domain classifier | 0.987 |
+| CNN test accuracy | 0.878 |
+| Classifier accuracy on generated images | cGAN 0.46, VAE 0.23, Stable Diffusion 0.30 |
+
+## Data and licences
+NOAA Fisheries public-domain text; Large-Scale Fish Dataset (Kaggle); GPT-2, BERT, Stable Diffusion v1.5 pretrained models (used only where the brief names them). Generated images are synthetic and for education only.
